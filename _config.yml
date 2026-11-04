@@ -1,0 +1,10 @@
+title: "Independent Research"
+description: "A directory of issue-focused research projects."
+author: "Your name"
+url: "https://captainseajack.github.io"
+baseurl: ""
+timezone: America/Chicago
+
+exclude:
+  - README.md
+  - templates

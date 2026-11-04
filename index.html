@@ -1,13 +1,28 @@
+---
+---
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Operational</title>
-  <link rel="stylesheet" href="css/style.css">
-  <script defer src="js/script.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ site.title | escape }}</title>
+  <meta name="description" content="{{ site.description | escape }}">
+  <link rel="canonical" href="{{ site.url }}{{ page.url }}">
+  <link rel="stylesheet" href="{{ '/css/style.css' | relative_url }}">
 </head>
 <body>
-  <h1>Site is operational</h1>
+  <a class="skip-link" href="#topics">Skip to topics</a>
+  <header class="site-header"><div class="shell masthead"><a class="brand" href="{{ '/' | relative_url }}"><span aria-hidden="true">R</span> {{ site.title | escape }}</a></div></header>
+  <main>
+    <section class="shell intro"><p class="kicker">RESEARCH DIRECTORY</p><h1>Topics, examined one at a time.</h1><p class="dek">Each project gives a direct explanation of one issue, followed by the complete research and the source record behind it.</p></section>
+    <section class="shell topics" id="topics"><div class="section-head"><div><p class="kicker">ALL TOPICS</p><h2>Research projects</h2></div><span>{{ site.data.topics.size }} topic{% unless site.data.topics.size == 1 %}s{% endunless %}</span></div>
+      <div class="topic-list">
+        {% for topic in site.data.topics %}
+        <article class="topic-entry"><div class="topic-meta"><span>{{ topic.label | default: 'Research project' | escape }}</span>{% if topic.updated %}<time datetime="{{ topic.updated | date: '%Y-%m-%d' }}">Updated {{ topic.updated | date: '%b %-d, %Y' }}</time>{% endif %}</div><div><h3><a href="{{ topic.url | escape }}">{{ topic.title | escape }} <span aria-hidden="true">→</span></a></h3>{% if topic.summary %}<p>{{ topic.summary | escape }}</p>{% endif %}</div></article>
+        {% else %}<p>No research topics have been published yet.</p>{% endfor %}
+      </div>
+    </section>
+  </main>
+  <footer><div class="shell footer-inner"><strong>{{ site.title | escape }}</strong><span>Issue-focused research and source records.</span></div></footer>
 </body>
 </html>
