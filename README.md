@@ -1,5 +1,7 @@
 # Independent Research topic directory
 
+[**Open How Many Cats?**](https://captainseajack.github.io/how-many-cats/) — Compare two images using picture rulers.
+
 This repository publishes the root directory at `https://captainseajack.github.io/`.
 
 Every individual research topic remains in its own GitHub Pages repository. This site contains only the topic names, short descriptions, dates, and links.
