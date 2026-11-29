@@ -9,6 +9,7 @@
   <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="studio.css">
   <script defer src="studio.js"></script>
+  <script defer src="capture.js"></script>
 </head>
 <body>
   <header class="masthead">
@@ -57,23 +58,38 @@
           <figure id="paper" class="paper">
             <figcaption id="graph-title"></figcaption>
             <div id="plot-host"><svg id="plot" role="img" aria-label="Size comparison graph" xmlns="http://www.w3.org/2000/svg"></svg></div>
-            <div id="key" class="graph-key"><img id="key-image" src="assets/house-cat.png" alt=""><span id="key-text"></span></div>
           </figure>
         </div>
         <div class="results" aria-label="Measurement results">
-          <div class="result"><span class="metric-icon"><i data-icon="width"></i></span><div><div class="metric-label">Horizontal scale</div><div class="metric-value"><strong id="width-result">8</strong><span>reference widths</span></div></div></div>
+          <div class="result"><span class="metric-icon"><i data-icon="width"></i></span><div><div class="metric-label">Horizontal scale</div><div class="metric-value"><strong id="width-result">8</strong><span>reference lengths</span></div></div></div>
           <div class="result"><span class="metric-icon"><i data-icon="height"></i></span><div><div class="metric-label">Vertical scale</div><div class="metric-value"><strong id="height-result">3.5</strong><span>reference heights</span></div></div></div>
         </div>
       </section>
     </div>
   </main>
   <dialog id="guide"><div class="dialog-head"><h2>Quick guide</h2><button class="icon-btn" id="guide-close" aria-label="Close guide"><i data-icon="close"></i></button></div>
-    <ol><li><b>Choose a reference.</b> Replace the cat with any image. Enter the real width and height of what it shows.</li>
+    <ol><li><b>Choose a reference.</b> Replace the cat with any image. Enter its real length (nose to tail for an animal) and height.</li>
     <li><b>Add your subject.</b> Upload the object you want to measure and enter its dimensions. Use a tight crop so its edges align with the axes.</li>
-    <li><b>Read the pictures.</b> Each copy along the bottom counts one reference width. Each copy up the left counts one reference height. A partial copy shows the remaining fraction.</li>
-    <li><b>Capture your graph.</b> Style a multiline heading in the Title tab, open Screenshot view, then take a screenshot. Press Esc to return.</li></ol>
+    <li><b>Read the pictures.</b> Each copy along the bottom counts one reference length. Each copy up the left counts one reference height. A partial copy shows the remaining fraction.</li>
+    <li><b>Capture your graph.</b> Style the heading in the Title tab. Open Screenshot view, choose a frame, and take a screenshot or save the full-size PNG. Press Esc to return.</li></ol>
     <p class="guide-foot">The starting dimensions are example values. You can enter different units for the two images.</p>
   </dialog>
-  <dialog id="capture-dialog" aria-label="Screenshot view"><div class="capture-tools"><button id="capture-exit"><i data-icon="close"></i> Back to studio</button></div><div id="capture-paper"></div></dialog>
+  <dialog id="capture-dialog" aria-label="Screenshot view">
+    <div class="capture-tools">
+      <button id="capture-exit"><i data-icon="close"></i> Back to studio</button>
+      <label class="format-picker" for="capture-format">Frame
+        <select id="capture-format">
+          <option value="1080x1920">TikTok / Story · 1080 × 1920</option>
+          <option value="1080x1350">Portrait post · 1080 × 1350</option>
+          <option value="1080x1080">Square · 1080 × 1080</option>
+          <option value="1920x1080">Landscape · 1920 × 1080</option>
+          <option value="fit">Fit to graph</option>
+        </select>
+      </label>
+      <button class="primary" id="save-png"><i data-icon="download"></i> Save PNG</button>
+    </div>
+    <p class="error" id="capture-error" role="status"></p>
+    <div id="capture-paper"><svg id="share-frame" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Graph for sharing"></svg></div>
+  </dialog>
 </body>
 </html>

@@ -13,6 +13,7 @@ const icons = {
   ruler: '<path d="m3 15 12-12 6 6L9 21zM13 5l3 3m-6 0 2 2m-5 1 3 3"/>',
   subject: '<path d="M9 3H5a2 2 0 0 0-2 2v4m12-6h4a2 2 0 0 1 2 2v4M3 15v4a2 2 0 0 0 2 2h4m6 0h4a2 2 0 0 0 2-2v-4"/><circle cx="12" cy="12" r="3"/>',
   upload: '<path d="M12 16V3m-5 5 5-5 5 5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/>',
+  download: '<path d="M12 3v13m-5-5 5 5 5-5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/>',
   lock: '<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/>',
   close: '<path d="m6 6 12 12M6 18 18 6"/>'
 };
@@ -29,8 +30,8 @@ function installFields(kind, item) {
   const section = document.createElement("section");
   section.className = "image-section " + kind;
   const fields = ["width", "height"].map(direction =>
-    '<label>' + (direction === "width" ? "Width" : "Height") +
-    '<input type="number" step="any" id="' + kind + '-' + direction + '" aria-label="' + item.label + ' ' + direction + '" value="' + item[direction] + '" required></label>').join("");
+    '<label>' + (direction === "width" ? "Length" : "Height") +
+    '<input type="number" step="any" id="' + kind + '-' + direction + '" aria-label="' + item.label + ' ' + (direction === "width" ? "length" : "height") + '" value="' + item[direction] + '" required></label>').join("");
   section.innerHTML =
     '<div class="section-heading"><span class="section-icon">' + createIcon(kind === "reference" ? "ruler" : "subject") + '</span><h2>' + item.label + '</h2></div>' +
     '<p class="section-hint">' + item.hint + '</p>' +
@@ -93,7 +94,7 @@ function dimensions(kind) {
     values[axis] = valid ? value : NaN;
   }
   const valid = Number.isFinite(values.width) && Number.isFinite(values.height);
-  $(kind + "-error").textContent = valid ? "" : "Enter a width and height greater than zero.";
+  $(kind + "-error").textContent = valid ? "" : "Enter a length and height greater than zero.";
   return { ...values, unit: $(kind + "-unit").value, valid };
 }
 function formatNumber(value) {
@@ -136,11 +137,11 @@ function drawRuler(plot, defs, area, count, horizontal) {
   // Only visible whole tiles are repeated, so even millions of units do not
   // create millions of DOM nodes.
   if (whole > 0) {
-    const id = horizontal ? "x-tiles" : "y-tiles";
+    const id = plot.id + (horizontal ? "-x-tiles" : "-y-tiles");
     const top = horizontal ? y : y + h - whole * step;
     const pattern = add(defs, "pattern", { id, patternUnits: "userSpaceOnUse", x, y: top,
       width: tileWidth, height: tileHeight, viewBox: "0 0 " + tileWidth + " " + tileHeight });
-    displayedImage(pattern, "reference-art", horizontal ? (step - glyphWidth) / 2 : w - glyphWidth,
+    displayedImage(pattern, plot.id + "-reference", horizontal ? (step - glyphWidth) / 2 : w - glyphWidth,
       horizontal ? 0 : (step - glyphHeight) / 2, glyphWidth, glyphHeight);
     add(plot, "rect", { x, y: top, width: horizontal ? whole * step : w,
       height: horizontal ? h : whole * step, fill: "url(#" + id + ")" });
@@ -156,16 +157,12 @@ function drawRuler(plot, defs, area, count, horizontal) {
     const left = horizontal ? x + whole * step + (span - whole * step - visibleWidth) / 2 : x + w - glyphWidth;
     const top = horizontal ? y : y + (span - whole * step - visibleHeight) / 2;
     const fragment = add(plot, "svg", { x: left, y: top, width: visibleWidth, height: visibleHeight, overflow: "hidden" });
-    displayedImage(fragment, "reference-art", 0, horizontal ? 0 : visibleHeight - glyphHeight, glyphWidth, glyphHeight);
+    displayedImage(fragment, plot.id + "-reference", 0, horizontal ? 0 : visibleHeight - glyphHeight, glyphWidth, glyphHeight);
   }
 }
 
-function drawGraph(xCount, yCount) {
-  const plot = $("plot");
+function drawGraph(plot, xCount, yCount, vWidth, maxHeight) {
   plot.replaceChildren();
-  const vWidth = Math.max(260, $("plot-host").clientWidth);
-  const capture = $("capture-dialog").open;
-  const maxHeight = capture ? Math.max(100, Math.min(500, window.innerHeight - $("graph-title").offsetHeight - 192)) : (vWidth < 420 ? 190 : 288);
   const ySpace = Math.min(112, vWidth * 0.155);
   const right = 14;
   const usable = vWidth - ySpace - 14 - right;
@@ -180,9 +177,9 @@ function drawGraph(xCount, yCount) {
   const vHeight = bottom + 12 + xSpace + 2;
   plot.setAttribute("viewBox", "0 0 " + vWidth + " " + vHeight);
   plot.style.aspectRatio = vWidth + " / " + vHeight;
-  plot.setAttribute("aria-label", items.subject.name + " spans " + formatNumber(xCount) + " reference widths and " + formatNumber(yCount) + " reference heights.");
+  plot.setAttribute("aria-label", items.subject.name + " spans " + formatNumber(xCount) + " reference lengths and " + formatNumber(yCount) + " reference heights.");
   const defs = add(plot, "defs");
-  add(defs, "image", { id: "reference-art", href: items.reference.src, width: 1, height: 1, preserveAspectRatio: "none" });
+  add(defs, "image", { id: plot.id + "-reference", href: items.reference.src, width: 1, height: 1, preserveAspectRatio: "none" });
   if ($("grid").checked) {
     const lines = add(plot, "g", { stroke: "#cfd8c6", "stroke-width": 0.8, "stroke-dasharray": "3 4" });
     for (const [count, span, isX] of [[xCount, w, true], [yCount, h, false]]) {
@@ -204,6 +201,7 @@ function drawGraph(xCount, yCount) {
   add(axes, "path", { d: "M" + (left+w+5) + " " + (bottom-3) + "l5 3 -5 3z", stroke: "none" });
   drawRuler(plot, defs, { x: left, y: bottom + 9, w, h: xSpace }, xCount, true);
   drawRuler(plot, defs, { x: left - preferredY - 9, y: top, w: preferredY, h }, yCount, false);
+  return vHeight;
 }
 
 function render() {
@@ -225,7 +223,6 @@ function render() {
   $("capture").disabled = !valid;
   $("width-result").textContent = valid ? formatNumber(xCount) : "—";
   $("height-result").textContent = valid ? formatNumber(yCount) : "—";
-  $("key").hidden = !valid;
   if (!valid) {
     $("plot").replaceChildren();
     $("plot").setAttribute("viewBox", "0 0 300 60");
@@ -235,9 +232,9 @@ function render() {
     msg.textContent = ref.valid && subject.valid ? "These dimensions exceed the display range." : "Enter positive dimensions to draw the graph.";
     return;
   }
-  $("key-image").src = items.reference.src;
-  $("key-text").textContent = "1 reference = " + formatNumber(ref.width) + " " + ref.unit + " wide × " + formatNumber(ref.height) + " " + ref.unit + " tall";
-  drawGraph(xCount, yCount);
+  const plotWidth = Math.max(260, $("plot-host").clientWidth);
+  drawGraph($("plot"), xCount, yCount, plotWidth, plotWidth < 420 ? 190 : 288);
+  if ($("capture-dialog").open) renderCapture(xCount, yCount);
 }
 let frame;
 function scheduleRender() { cancelAnimationFrame(frame); frame = requestAnimationFrame(render); }
@@ -270,17 +267,6 @@ for (const id of ["bold","italic","underline"]) $(id).onclick = () => {
 $("grid").onchange = render;
 $("guide-open").onclick = () => $("guide").showModal();
 $("guide-close").onclick = () => $("guide").close();
-$("capture").onclick = () => {
-  $("capture-paper").append($("paper"));
-  $("capture-dialog").showModal();
-  render();
-};
-$("capture-exit").onclick = () => $("capture-dialog").close();
-$("capture-dialog").addEventListener("close", () => {
-  $("paper-holder").append($("paper"));
-  render();
-  $("capture").focus();
-});
 new ResizeObserver(scheduleRender).observe($("plot-host"));
 window.addEventListener("resize", scheduleRender);
 render();
